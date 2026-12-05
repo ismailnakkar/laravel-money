@@ -101,7 +101,7 @@ Money::zero()->value;                            // '0'
 ```
 
 Compare with `equals()`, `isGreaterThan()`, `isLessThan()`, `isAtLeast()` and `isAtMost()`, or `compare()` for a sort, and
-ask `isZero()`, `isPositive()` and `isNegative()`. They see every digit, where a float would not.
+ask `isZero()` and `isPositive()`. They see every digit, where a float would not.
 
 ## Cutting
 
@@ -189,7 +189,7 @@ php artisan vendor:publish --tag=money-config
 | `cut($decimals, $mode = TowardsZero)`                                                   | A new `Money`, padded or cut to `$decimals`.                  |
 | `percent($percent, $decimals = 9, $mode = TowardsZero)`                                 | A new `Money`, cut once.                                      |
 | `compare()`, `equals()`, `isGreaterThan()`, `isLessThan()`, `isAtLeast()`, `isAtMost()` | An `int` for `compare()`, a `bool` for the rest.              |
-| `isZero()`, `isPositive()`, `isNegative()`                                              | A `bool`.                                                     |
+| `isZero()`, `isPositive()`                                                              | A `bool`.                                                     |
 | `Money::balance($amount, $decimals = null)`, `Money::price()`, `Money::compact()`       | A printed string, such as `$1,234.5678`.                      |
 | `->value`, `(string)`, `json_encode()`                                                  | The digits, such as `'1234.567800000'`.                       |
 | `'balance' => Money::class` in `casts()`                                                | The cast.                                                     |
@@ -211,6 +211,10 @@ Rounding rules, fees, minimums, CPM and payout scales are your site's policy, so
 no currency object and no conversion: one site, one currency. For several currencies, use `moneyphp/money`.
 
 ## Upgrading
+
+### From 0.2
+
+`isNegative()` is gone: `$money->isNegative()` becomes `$money->isLessThan(0)`.
 
 ### From 0.1
 

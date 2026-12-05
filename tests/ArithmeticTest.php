@@ -114,13 +114,13 @@ final class ArithmeticTest extends TestCase
         $this->assertFalse($amount->isAtMost('4.99'));
     }
 
-    #[TestWith(['0', true, false, false])]
-    #[TestWith(['0.00000', true, false, false])]
-    #[TestWith(['0.00001', false, true, false])]
-    #[TestWith(['-0.00001', false, false, true])]
-    public function test_a_sign_is_a_question_an_amount_answers(string $amount, bool $zero, bool $positive, bool $negative): void
+    #[TestWith(['0', true, false])]
+    #[TestWith(['0.00000', true, false])]
+    #[TestWith(['0.00001', false, true])]
+    #[TestWith(['-0.00001', false, false])]
+    public function test_a_sign_is_a_question_an_amount_answers(string $amount, bool $zero, bool $positive): void
     {
-        $this->assertSame([$zero, $positive, $negative], [Money::of($amount)->isZero(), Money::of($amount)->isPositive(), Money::of($amount)->isNegative()]);
+        $this->assertSame([$zero, $positive], [Money::of($amount)->isZero(), Money::of($amount)->isPositive()]);
     }
 
     public function test_it_prints_and_encodes_as_its_digits(): void

@@ -16,15 +16,10 @@ final readonly class Money implements Castable, JsonSerializable, Stringable
     /** The scale to divide at: no money column keeps more. */
     public const int SCALE = 9;
 
-    /** compact()'s suffixes, largest first: an amount takes the first one it reaches. */
-    private const array UNITS = ['B' => '1000000000', 'M' => '1000000', 'K' => '1000'];
-
     /** @param  numeric-string  $value */
     private function __construct(public string $value) {}
 
     /**
-     * The amount, once it is known to be an exact decimal. Every method checks through here.
-     *
      * Floats and bools are in the type only to be refused: a file without strict_types would hand 99.99 over as the int
      * 99, and false as 0.
      */
@@ -40,8 +35,7 @@ final readonly class Money implements Castable, JsonSerializable, Stringable
 
         $exact = (string)$amount;
 
-        // is_numeric is for phpstan; the regex is the check.
-        if (! is_numeric($exact) || preg_match('/^-?\d+(?:\.\d+)?$/D', $exact) !== 1) {
+        if (! ExactDecimal::matches($exact)) {
             throw new InvalidAmount($exact);
         }
 
@@ -139,11 +133,6 @@ final readonly class Money implements Castable, JsonSerializable, Stringable
         return $this->isGreaterThan(0);
     }
 
-    public function isNegative(): bool
-    {
-        return $this->isLessThan(0);
-    }
-
     public static function balance(self|string|int|float|bool $amount, ?int $decimals = null): string
     {
         return self::format($amount, $decimals ?? config()->integer('money.balance_decimals'));
@@ -159,11 +148,11 @@ final readonly class Money implements Castable, JsonSerializable, Stringable
         $amount = self::of($amount)->value;
         $size = ltrim($amount, '-');
 
-        foreach (self::UNITS as $suffix => $unit) {
-            if (bccomp($size, $unit, 0) >= 0) {
-                $scaled = bcdiv($amount, $unit, 1);
+        foreach (CompactUnit::cases() as $unit) {
+            if (bccomp($size, $unit->divisor(), 0) >= 0) {
+                $scaled = bcdiv($amount, $unit->divisor(), 1);
 
-                return self::format($scaled, str_ends_with($scaled, '.0') ? 0 : 1) . $suffix;
+                return self::format($scaled, str_ends_with($scaled, '.0') ? 0 : 1) . $unit->value;
             }
         }
 
