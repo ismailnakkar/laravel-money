@@ -25,9 +25,9 @@
         "laravel/framework": "^13.0"
     },
     "require-dev": {
+        "larastan/larastan": "^3.16",
         "laravel/pint": "^1.27",
         "orchestra/testbench": "^11.0",
-        "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^12.5.8 || ^13.0"
     },
     "autoload": {
