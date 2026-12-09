@@ -15,6 +15,9 @@ Laravel's default, has none: it stores a float and reads back a float or an int,
 composer require ismailnakkar/laravel-money
 ```
 
+From 1.0, a minor release only adds: anything that breaks your code waits for a major, with its steps under
+[Upgrading](#upgrading).
+
 The namespace is `ExactMoney\`, because `moneyphp/money` already owns `Money\Money`.
 
 ## Quick start
@@ -211,6 +214,10 @@ Rounding rules, fees, minimums, CPM and payout scales are your site's policy, so
 no currency object and no conversion: one site, one currency. For several currencies, use `moneyphp/money`.
 
 ## Upgrading
+
+### From 0.3
+
+Nothing changes.
 
 ### From 0.2
 
