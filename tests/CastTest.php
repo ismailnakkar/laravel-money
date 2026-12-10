@@ -74,6 +74,26 @@ final class CastTest extends TestCase
         $this->assertSame('1.25000', $wallet->balance?->value);
     }
 
+    public function test_a_model_selected_without_its_amount_still_increments_and_decrements_it(): void
+    {
+        $id = Wallet::query()->create(['balance' => '1.50000'])->getKey();
+        $wallet = Wallet::query()->select('id')->findOrFail($id);
+
+        $wallet->increment('balance', Money::of('0.25'));
+        $wallet->decrement('balance', '0.5');
+
+        $this->assertSame('1.25', DB::table('wallets')->value('balance'));
+    }
+
+    public function test_an_empty_amount_increments_like_an_uncast_column(): void
+    {
+        $wallet = Wallet::query()->create(['balance' => null]);
+
+        $wallet->increment('balance', '0.25');
+
+        $this->assertSame('0.25', $wallet->balance?->value);
+    }
+
     public function test_a_query_takes_a_money_but_its_increment_needs_the_digits(): void
     {
         DB::table('wallets')->insert(['balance' => '1.5']);
