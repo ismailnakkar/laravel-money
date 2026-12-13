@@ -11,6 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
+use LogicException;
 
 /** On text columns: SQLite has no DECIMAL, and would read back the float Money refuses. */
 final class CastTest extends TestCase
@@ -83,15 +84,16 @@ final class CastTest extends TestCase
         $wallet->decrement('balance', '0.5');
 
         $this->assertSame('1.25', DB::table('wallets')->value('balance'));
+        $this->assertSame('-0.25', $wallet->balance?->value);
     }
 
-    public function test_an_empty_amount_increments_like_an_uncast_column(): void
+    public function test_an_empty_amount_refuses_to_increment(): void
     {
         $wallet = Wallet::query()->create(['balance' => null]);
 
-        $wallet->increment('balance', '0.25');
+        $this->expectException(LogicException::class);
 
-        $this->assertSame('0.25', $wallet->balance?->value);
+        $wallet->increment('balance', '0.25');
     }
 
     public function test_a_query_takes_a_money_but_its_increment_needs_the_digits(): void

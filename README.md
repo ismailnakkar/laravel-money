@@ -57,6 +57,10 @@ Money::balance($user->balance);                     // '$0.0001'
 - Write with a query, not a model, when two requests can race: `whereKey($id)->increment('balance', $amount->value)`. A
   query's `increment()` needs the digits: it refuses an object. Every other query, `update()` and `where()` included,
   takes the object as it is.
+- A model's `increment()` or `decrement()` on a cast column that is `null` throws a `LogicException`: SQL leaves `null`
+  plus an amount `null`, so give the column a value first. On a column the model doesn't hold, such as one it didn't
+  select, they count from zero: the row gets the right sum, the model doesn't. `refresh()` the model before reading the
+  column, or put `#[Refreshes('balance')]` on the model (Laravel 13.33+) to have Eloquent read it back after each write.
 - A method that takes an amount also takes a string or an int, so a value from a form or another package needs no
   wrapping. It refuses a float or a bool.
 - Comparisons see every digit. To compare at the column's decimals, as `bccomp($a, $b, 5)` did, cut first:
@@ -214,6 +218,14 @@ Rounding rules, fees, minimums, CPM and payout scales are your site's policy, so
 no currency object and no conversion: one site, one currency. For several currencies, use `moneyphp/money`.
 
 ## Upgrading
+
+### From 1.0
+
+Nothing to change. A model's `increment()` or `decrement()` on a money column that is `null` throws a `LogicException`,
+where 1.0.0 threw a `TypeError` and 1.0.1 counted it as zero while SQL left the row `null`. On a column the model doesn't
+hold, they count from zero, where 1.0.0 threw ([the rules](#the-rules)). A query's `increment()` is unchanged.
+
+Require `"ismailnakkar/laravel-money": "^1.0.2"`.
 
 ### From 0.3
 
