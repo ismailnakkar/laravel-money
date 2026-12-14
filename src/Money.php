@@ -6,7 +6,10 @@ namespace ExactMoney;
 
 use BcMath\Number;
 use Illuminate\Contracts\Database\Eloquent\Castable;
+use Illuminate\Support\Number as LaravelNumber;
+use InvalidArgumentException;
 use JsonSerializable;
+use NumberFormatter;
 use RoundingMode;
 use Stringable;
 
@@ -157,6 +160,30 @@ final readonly class Money implements Castable, JsonSerializable, Stringable
         }
 
         return self::format($amount, 0);
+    }
+
+    /**
+     * In $locale's digits, grouping and decimal sign, Laravel's Number locale by default: every decimal without trailing
+     * zeros, or truncated and padded to $decimals. ICU takes an int or a float, so it gets the whole part as an int.
+     */
+    public static function decimal(self|string|int|float|bool $amount, ?int $decimals = null, ?string $locale = null): string
+    {
+        $amount = $decimals === null ? self::of($amount) : self::of($amount)->cut($decimals);
+        [$whole, $fraction] = explode('.', ltrim($amount->value, '-') . '.');
+
+        if (self::of($whole)->isGreaterThan(PHP_INT_MAX)) {
+            throw new InvalidArgumentException("[{$amount->value}] is too large to print: its whole part passes PHP_INT_MAX.");
+        }
+
+        $formatter = new NumberFormatter($locale ?? LaravelNumber::defaultLocale(), NumberFormatter::DECIMAL);
+        $fraction = $decimals === null ? rtrim($fraction, '0') : $fraction;
+        $digits = array_map($formatter->format(...), range(0, 9));
+        $fraction = $fraction === '' ? '' : $formatter->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL) . strtr($fraction, $digits);
+        [$prefix, $suffix] = $amount->isLessThan(0)
+            ? [$formatter->getTextAttribute(NumberFormatter::NEGATIVE_PREFIX), $formatter->getTextAttribute(NumberFormatter::NEGATIVE_SUFFIX)]
+            : ['', ''];
+
+        return $prefix . $formatter->format((int)$whole) . $fraction . $suffix;
     }
 
     public function __toString(): string

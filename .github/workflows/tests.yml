@@ -34,7 +34,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: bcmath
+          extensions: bcmath, intl
           coverage: none
 
       # Laravel 13.0, the prefer-lowest floor, has advisories; only advisory blocking is turned off.

@@ -8,7 +8,7 @@ a float.
 
 ## Install
 
-Needs PHP 8.4+, `ext-bcmath`, Laravel 13 and a database with a real `DECIMAL`, such as MariaDB or MySQL. SQLite,
+Needs PHP 8.4+, `ext-bcmath`, `ext-intl`, Laravel 13 and a database with a real `DECIMAL`, such as MariaDB or MySQL. SQLite,
 Laravel's default, has none: it stores a float and reads back a float or an int, and `Money` refuses a float.
 
 ```bash
@@ -148,6 +148,21 @@ same in every language: it does not use Laravel's `Number` or ICU, whose symbol 
 Money::balance('12345.67', 0); // '$12,345'
 ```
 
+`decimal()` prints an amount with no symbol, such as a percentage, in a language's digits, grouping and decimal sign.
+It shows every decimal and drops trailing zeros, or truncates and pads to the decimals you give:
+
+```php
+Money::decimal('12.50');                // '12.5'
+Money::decimal('12.5', locale: 'fr');   // '12,5'
+Money::decimal('1234.5', locale: 'de'); // '1.234,5'
+Money::decimal('12.5', 2);              // '12.50'
+```
+
+The language is the one Laravel's `Number` formats in (`en` until `Number::useLocale()` sets another), unless the call
+names one. A locale keeps the numbering system it names: under `ar@numbers=latn`, Arabic prints Latin digits. ICU does
+the formatting but takes only an int or a float, so the package hands it the whole part as an int and writes the
+decimals itself: no float ever holds the amount. A whole part past `PHP_INT_MAX` throws an `InvalidArgumentException`.
+
 In Blade, import the class: there is no facade.
 
 ```blade
@@ -198,6 +213,7 @@ php artisan vendor:publish --tag=money-config
 | `compare()`, `equals()`, `isGreaterThan()`, `isLessThan()`, `isAtLeast()`, `isAtMost()` | An `int` for `compare()`, a `bool` for the rest.              |
 | `isZero()`, `isPositive()`                                                              | A `bool`.                                                     |
 | `Money::balance($amount, $decimals = null)`, `Money::price()`, `Money::compact()`       | A printed string, such as `$1,234.5678`.                      |
+| `Money::decimal($amount, $decimals = null, $locale = null)`                             | A printed number in a language, such as `12,5`.               |
 | `->value`, `(string)`, `json_encode()`                                                  | The digits, such as `'1234.567800000'`.                       |
 | `'balance' => Money::class` in `casts()`                                                | The cast.                                                     |
 | `new ExactMoney\Rules\Amount(decimals: 9, max: '999999999')`                            | The validation rule.                                          |
@@ -221,11 +237,14 @@ no currency object and no conversion: one site, one currency. For several curren
 
 ### From 1.0
 
-Nothing to change. A model's `increment()` or `decrement()` on a money column that is `null` throws a `LogicException`,
+Nothing to change. New in 1.1: `Money::decimal()` prints an amount with no symbol, such as a percentage, in a language's
+digits, grouping and decimal sign ([Printing](#printing)). 1.1 needs PHP's `intl` extension.
+
+Since 1.0.2, a model's `increment()` or `decrement()` on a money column that is `null` throws a `LogicException`,
 where 1.0.0 threw a `TypeError` and 1.0.1 counted it as zero while SQL left the row `null`. On a column the model doesn't
 hold, they count from zero, where 1.0.0 threw ([the rules](#the-rules)). A query's `increment()` is unchanged.
 
-Require `"ismailnakkar/laravel-money": "^1.0.2"`.
+Require `"ismailnakkar/laravel-money": "^1.1.0"` to call `Money::decimal()`, else `"^1.0.2"`.
 
 ### From 0.3
 
