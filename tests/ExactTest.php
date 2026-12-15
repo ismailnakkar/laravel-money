@@ -71,14 +71,14 @@ final class ExactTest extends TestCase
 
     public function test_a_refused_float_says_it_is_a_float(): void
     {
-        $this->expectExceptionMessage('[float 0.5] is not an exact decimal.');
+        $this->expectExceptionMessageIs('[float 0.5] is not an exact decimal.');
 
         Money::of(0.5);
     }
 
     public function test_a_refused_bool_says_it_is_a_bool(): void
     {
-        $this->expectExceptionMessage('[bool false] is not an exact decimal.');
+        $this->expectExceptionMessageIs('[bool false] is not an exact decimal.');
 
         Money::of(false);
     }

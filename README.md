@@ -8,8 +8,8 @@ a float.
 
 ## Install
 
-Needs PHP 8.4+, `ext-bcmath`, `ext-intl`, Laravel 13 and a database with a real `DECIMAL`, such as MariaDB or MySQL. SQLite,
-Laravel's default, has none: it stores a float and reads back a float or an int, and `Money` refuses a float.
+Needs PHP 8.4+, `ext-bcmath`, `ext-intl`, Laravel 13.10+ and a database with a real `DECIMAL`, such as MariaDB or MySQL.
+SQLite, Laravel's default, has none: it stores a float and reads back a float or an int, and `Money` refuses a float.
 
 ```bash
 composer require ismailnakkar/laravel-money
@@ -234,6 +234,10 @@ Rounding rules, fees, minimums, CPM and payout scales are your site's policy, so
 no currency object and no conversion: one site, one currency. For several currencies, use `moneyphp/money`.
 
 ## Upgrading
+
+### From 1.1
+
+Nothing to change in code. 1.2 requires Laravel 13.10 or newer.
 
 ### From 1.0
 
